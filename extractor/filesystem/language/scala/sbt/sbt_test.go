@@ -275,6 +275,69 @@ func TestExtractor_Extract(t *testing.T) {
 				},
 			},
 		},
+		{
+			Name: "valid_sbt_with_qualified_versions",
+			InputConfig: extracttest.ScanInputMockConfig{
+				Path: "testdata/valid_qualified_versions.sbt",
+			},
+			WantPackages: []*extractor.Package{
+				{
+					Name:     "com.google.guava:guava",
+					Version:  "31.1-jre",
+					PURLType: purl.TypeMaven,
+					Location: extractor.LocationFromPath("testdata/valid_qualified_versions.sbt"),
+					Metadata: &javalockfile.Metadata{
+						ArtifactID:   "guava",
+						GroupID:      "com.google.guava",
+						DepGroupVals: []string{},
+					},
+				},
+				{
+					Name:     "io.netty:netty-handler",
+					Version:  "4.1.100.Final",
+					PURLType: purl.TypeMaven,
+					Location: extractor.LocationFromPath("testdata/valid_qualified_versions.sbt"),
+					Metadata: &javalockfile.Metadata{
+						ArtifactID:   "netty-handler",
+						GroupID:      "io.netty",
+						DepGroupVals: []string{},
+					},
+				},
+				{
+					Name:     "com.typesafe.slick:slick",
+					Version:  "3.5.0-M4",
+					PURLType: purl.TypeMaven,
+					Location: extractor.LocationFromPath("testdata/valid_qualified_versions.sbt"),
+					Metadata: &javalockfile.Metadata{
+						ArtifactID:   "slick",
+						GroupID:      "com.typesafe.slick",
+						DepGroupVals: []string{},
+					},
+				},
+				{
+					Name:     "dev.zio:zio",
+					Version:  "2.0.0-RC6",
+					PURLType: purl.TypeMaven,
+					Location: extractor.LocationFromPath("testdata/valid_qualified_versions.sbt"),
+					Metadata: &javalockfile.Metadata{
+						ArtifactID:   "zio",
+						GroupID:      "dev.zio",
+						DepGroupVals: []string{},
+					},
+				},
+				{
+					Name:     "org.example:build-metadata",
+					Version:  "1.0.0+3-1a2b3c4d",
+					PURLType: purl.TypeMaven,
+					Location: extractor.LocationFromPath("testdata/valid_qualified_versions.sbt"),
+					Metadata: &javalockfile.Metadata{
+						ArtifactID:   "build-metadata",
+						GroupID:      "org.example",
+						DepGroupVals: []string{},
+					},
+				},
+			},
+		},
 	}
 
 	for _, tt := range tests {

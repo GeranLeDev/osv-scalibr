@@ -42,16 +42,20 @@ const (
 	// attempt to extract. If a file is encountered that is larger than this
 	// limit, the file is ignored by `FileRequired`.
 	defaultMaxFileSizeBytes = 10 * units.MiB
+	// versionPattern matches an exact version, which may have qualifiers, e.g.
+	// "1.0.0", "4.1.100.Final" or "31.1-jre". It doesn't match dynamic versions
+	// such as "1.2.+" or "[3.4,)", since they don't say which version is used.
+	versionPattern = `[0-9][0-9A-Za-z]*(?:[.+_-][0-9A-Za-z]+)*`
 )
 
 // Compiled regexes for SBT dependency extraction.
 var (
 	// depWithInlineVersionReg matches SBT dependency declarations with an inline string version:
 	//   libraryDependencies += "groupId" %{1,3} "artifactId" % "version"
-	// The version must be numeric (digits and dots only, e.g. "1.0.0").
+	// The version must match versionPattern.
 	// It also handles an optional 4th part (configuration) like `% Test` which is ignored.
 	// Capture groups: 1=groupId, 2=artifactId, 3=version
-	depWithInlineVersionReg = regexp.MustCompile(`libraryDependencies\s*\+=\s*"([^"]+)"\s*%%?%?\s*"([^"]+)"\s*%\s*"([0-9]+(?:\.[0-9]+)*)"`)
+	depWithInlineVersionReg = regexp.MustCompile(`libraryDependencies\s*\+=\s*"([^"]+)"\s*%%?%?\s*"([^"]+)"\s*%\s*"(` + versionPattern + `)"`)
 
 	// depWithVarVersionReg matches SBT dependency declarations where the version is a variable reference:
 	//   libraryDependencies += "groupId" %{1,3} "artifactId" % someVariable
@@ -65,7 +69,7 @@ var (
 	// seqDepInlineVersionReg matches a single dependency entry inside a Seq block with an inline version:
 	//   "groupId" %{1,3} "artifactId" % "version"
 	// Capture groups: 1=groupId, 2=artifactId, 3=version
-	seqDepInlineVersionReg = regexp.MustCompile(`"([^"]+)"\s*%%?%?\s*"([^"]+)"\s*%\s*"([0-9]+(?:\.[0-9]+)*)"`)
+	seqDepInlineVersionReg = regexp.MustCompile(`"([^"]+)"\s*%%?%?\s*"([^"]+)"\s*%\s*"(` + versionPattern + `)"`)
 
 	// seqDepVarVersionReg matches a single dependency entry inside a Seq block with a variable version:
 	//   "groupId" %{1,3} "artifactId" % someVariable
@@ -74,11 +78,10 @@ var (
 )
 
 // resolveVariable looks up a variable's string value in the full file content
-// by searching for a matching val definition. The value must be a numeric version
-// (digits and dots only).
+// by searching for a matching val definition. The value must match versionPattern.
 func resolveVariable(varName, content string) (string, bool) {
 	// Build a specific regex for this variable name to find its val definition.
-	re, err := regexp.Compile(`val\s+` + regexp.QuoteMeta(varName) + `\s*=\s*"([0-9]+(?:\.[0-9]+)*)"`)
+	re, err := regexp.Compile(`val\s+` + regexp.QuoteMeta(varName) + `\s*=\s*"(` + versionPattern + `)"`)
 	if err != nil {
 		return "", false
 	}
